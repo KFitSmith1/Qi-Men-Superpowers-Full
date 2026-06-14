@@ -5,6 +5,9 @@
 # Dual-store: ASCII-safe keys use eval'd variables (_DLV_*) for O(1);
 # CJK/non-ASCII keys use indexed arrays for Bash 3.2 compat.
 
+export LC_ALL="${LC_ALL:-C.UTF-8}"
+export LANG="${LANG:-C.UTF-8}"
+
 _DL_KEYS=()
 _DL_VALS=()
 
@@ -75,11 +78,14 @@ dl_load_file() {
     [[ -f "$file" ]] || { echo "ERROR: data file not found: $file" >&2; return 1; }
 
     while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line%$'\r'}"
         [[ "$line" =~ ^[[:space:]]*# ]] && continue
         [[ -z "${line// /}" ]] && continue
 
         local key="${line%%=*}"
         local val="${line#*=}"
+        key="${key%$'\r'}"
+        val="${val%$'\r'}"
 
         if [[ "$key" != "${key//[^a-zA-Z0-9_]/}" ]]; then
             _DL_KEYS+=("$key")
@@ -89,6 +95,10 @@ dl_load_file() {
 
         if [[ "$val" == *,* ]]; then
             IFS=',' read -ra "_arr" <<< "$val"
+            local _ai
+            for ((_ai=0; _ai<${#_arr[@]}; _ai++)); do
+                _arr[_ai]="${_arr[_ai]%$'\r'}"
+            done
             eval "${key}=(\"\${_arr[@]}\")"
         else
             eval "${key}=\"\${val}\""
