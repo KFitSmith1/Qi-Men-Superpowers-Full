@@ -1,7 +1,13 @@
 {
   "sandbox": {
     "network": {
-      "allowedDomains": ["here.now", "api.openai.com", "4v8vq8nw.us-east.insforge.app"]
+      "allowedDomains": [
+        "here.now",
+        "api.openai.com",
+        "4v8vq8nw.us-east.insforge.app",
+        "astrology-basic.mcpize.run",
+        "astrology-astrocartography.mcpize.run"
+      ]
     }
   }
 }
